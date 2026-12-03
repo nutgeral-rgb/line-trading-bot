@@ -22,3 +22,6 @@
 `schema_version: 1` และ `stocks` ที่ใช้ชื่อแบบ Yahoo (`PTT.BK`) อัตราส่วนเป็นทศนิยม (0.064 = 6.4%) ค่าที่แหล่งไม่แสดงเป็น `null` ระบุตำแหน่งไฟล์อื่นได้ด้วย env `RESEARCH_DATA_PATH`
 
 ข้อมูลเป็นตัวช่วยคัดกรอง ไม่ใช่คำแนะนำซื้อขาย ตรวจงบและประกาศ SET ก่อนตัดสินใจ
+
+## อัปเดตอัตโนมัติรายสัปดาห์
+งานตามกำหนดเวลาใน Claude เปิด PR จาก branch `claude/research-update-<วันที่>` ทุกวันเสาร์ workflow `.github/workflows/auto-merge-research.yml` จะ merge ให้เองเมื่อ PR แก้เฉพาะ `data/research.json` และเทสต์ผ่าน PR อื่นยังต้อง merge เอง

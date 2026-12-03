@@ -1,0 +1,54 @@
+name: Auto-merge research data
+
+# Merges the weekly research PRs on their own, but only when:
+# - the branch is claude/research-update-* from this same repository,
+# - the PR changes exactly one file: data/research.json,
+# - the full test suite passes on the PR's code.
+# Any other PR is left for a human to merge.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: >-
+      startsWith(github.head_ref, 'claude/research-update-') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that only data/research.json changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api "repos/${{ github.repository }}/pulls/$PR/files" --paginate --jq '.[].filename')
+          echo "Changed files:"; echo "$files"
+          if [ "$files" != "data/research.json" ]; then
+            echo "PR changes more than data/research.json; leaving it for manual review."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Validate JSON and run tests
+        run: |
+          python -c "import json; d=json.load(open('data/research.json')); assert d['schema_version']==1 and d['stocks']"
+          python -m unittest discover -s tests -v
+      - name: Merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/pulls/$PR/merge" \
+            -f merge_method=squash -f sha="$SHA" \
+            -f commit_title="Weekly research data update (#$PR)"
