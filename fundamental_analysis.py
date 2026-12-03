@@ -409,6 +409,19 @@ def _analyze_fundamentals_for_day(symbol, day):
         "interest_coverage_ttm": interest_coverage,
         "diluted_shares_yoy_change": share_change,
     }
+    # Fill remaining gaps from the research assistant's file (never overrides).
+    try:
+        import research_data
+
+        filled = research_data.fill_valuation_gaps(symbol, valuation)
+    except Exception as exc:
+        logger.info("ใช้ข้อมูลวิจัยเติมช่องว่างไม่สำเร็จ: %s", type(exc).__name__)
+        filled = []
+    if filled:
+        pe, pb = valuation["trailing_pe"], valuation["price_to_book"]
+        roe, roa = valuation["return_on_equity"], valuation["return_on_assets"]
+        valuation["source"] = ((valuation["source"] + "+") if valuation["source"] else "") + "ข้อมูลวิจัย"
+        details.append("เติมจากข้อมูลวิจัย: " + ", ".join(filled))
     if roe is not None:
         details.append(f"ROE {roe * 100:.1f}%")
         if roe < 0:

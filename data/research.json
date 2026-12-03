@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-01",
+  "generated_by": "Claude research assistant (claude.ai chat)",
+  "default_source": "stockanalysis.com (statistics page, delayed data)",
+  "notes": "Ratios are fractions (0.064 = 6.4%). null = not shown by the source. Figures are a screening aid only; verify with SET/company filings before acting.",
+  "stocks": {
+    "PTT.BK": {
+      "as_of": "2026-10-21", "price": 40.50, "market_cap_thb": 1.15e12,
+      "pe": 9.39, "pb": 0.65, "roe": 0.1031, "roa": 0.0455,
+      "debt_to_equity": 0.59, "current_ratio": 1.53, "net_margin": 0.0436,
+      "fcf_ttm_thb": 91.39e9, "payout_ratio": 0.6981, "dividend_yield": 0.0642,
+      "div_growth_1y": 0.2727, "years_div_growth": 2, "eps_growth_3y_forecast": 0.1732,
+      "dividend_history": {"2022": 2.10, "2023": 1.50, "2024": 2.00, "2025": 2.20, "2026": 2.80},
+      "source_url": "https://stockanalysis.com/quote/bkk/PTT/statistics/"
+    },
+    "ADVANC.BK": {
+      "as_of": "2026-10-26", "price": 338.00, "market_cap_thb": 1.01e12,
+      "pe": 18.78, "pb": 19.19, "roe": 0.6946, "roa": 0.1086,
+      "debt_to_equity": 4.55, "current_ratio": 0.40, "net_margin": 0.2342,
+      "fcf_ttm_thb": 94.76e9, "payout_ratio": 1.9055, "dividend_yield": 0.0514,
+      "div_growth_1y": 1.8583, "years_div_growth": 5, "eps_growth_3y_forecast": 0.0857,
+      "source_url": "https://stockanalysis.com/quote/bkk/ADVANC/statistics/"
+    },
+    "TISCO.BK": {
+      "as_of": "2026-10-21", "price": 125.50, "market_cap_thb": 100.48e9,
+      "pe": 14.52, "pb": 2.35, "roe": 0.1634, "roa": 0.0239,
+      "debt_to_equity": null, "current_ratio": null, "net_margin": 0.3880,
+      "fcf_ttm_thb": 8.74e9, "payout_ratio": 0.9036, "dividend_yield": 0.0618,
+      "div_growth_1y": null, "years_div_growth": null, "eps_growth_3y_forecast": 0.0406,
+      "source_url": "https://stockanalysis.com/quote/bkk/TISCO/statistics/"
+    },
+    "KTB.BK": {
+      "as_of": "2026-10-21", "price": 42.75, "market_cap_thb": 597.48e9,
+      "pe": 12.10, "pb": 1.27, "roe": 0.1154, "roa": 0.0141,
+      "debt_to_equity": null, "current_ratio": null, "net_margin": 0.3891,
+      "fcf_ttm_thb": 5.33e9, "payout_ratio": 0.7473, "dividend_yield": 0.0496,
+      "div_growth_1y": 0.3772, "years_div_growth": 4, "eps_growth_3y_forecast": 0.0289,
+      "source_url": "https://stockanalysis.com/quote/bkk/KTB/statistics/"
+    },
+    "SCB.BK": {
+      "as_of": "2026-10-22", "price": 151.50, "market_cap_thb": 510.12e9,
+      "pe": 12.11, "pb": 1.04, "roe": 0.0873, "roa": 0.0118,
+      "debt_to_equity": null, "current_ratio": null, "net_margin": 0.3434,
+      "fcf_ttm_thb": 11.46e9, "payout_ratio": 0.8729, "dividend_yield": 0.0745,
+      "div_growth_1y": 0.0805, "years_div_growth": 4, "eps_growth_3y_forecast": 0.0063,
+      "source_url": "https://stockanalysis.com/quote/bkk/SCB/statistics/"
+    },
+    "TTB.BK": {
+      "as_of": "2026-11-18", "price": 2.68, "market_cap_thb": 234.59e9,
+      "pe": 11.48, "pb": 1.02, "roe": 0.0906, "roa": 0.0126,
+      "debt_to_equity": null, "current_ratio": null, "net_margin": 0.4148,
+      "fcf_ttm_thb": 49.98e9, "payout_ratio": 0.9165, "dividend_yield": 0.0605,
+      "div_growth_1y": 0.1374, "years_div_growth": 5, "eps_growth_3y_forecast": 0.0249,
+      "source_url": "https://stockanalysis.com/quote/bkk/TTB/statistics/"
+    },
+    "LH.BK": {
+      "as_of": "2026-11-05", "price": 3.54, "market_cap_thb": 42.30e9,
+      "pe": 15.99, "pb": 0.80, "roe": 0.0522, "roa": 0.0059,
+      "debt_to_equity": 1.54, "current_ratio": 1.93, "net_margin": 0.1352,
+      "fcf_ttm_thb": 6.64e9, "payout_ratio": 1.0966, "dividend_yield": 0.0452,
+      "div_growth_1y": -0.3333, "years_div_growth": null, "eps_growth_3y_forecast": 0.0812,
+      "source_url": "https://stockanalysis.com/quote/bkk/LH/statistics/"
+    },
+    "AP.BK": {
+      "as_of": "2026-11-06", "price": 7.95, "market_cap_thb": 25.01e9,
+      "pe": 5.67, "pb": 0.54, "roe": 0.0980, "roa": 0.0397,
+      "debt_to_equity": 0.72, "current_ratio": 4.14, "net_margin": 0.1097,
+      "fcf_ttm_thb": 1.76e9, "payout_ratio": 0.3706, "dividend_yield": 0.0654,
+      "div_growth_1y": -0.1333, "years_div_growth": null, "eps_growth_3y_forecast": 0.1016,
+      "source_url": "https://stockanalysis.com/quote/bkk/AP/statistics/"
+    },
+    "BDMS.BK": {
+      "as_of": "2026-10-21", "price": 19.50, "market_cap_thb": 309.89e9,
+      "pe": 20.23, "pb": 2.89, "roe": 0.1487, "roa": 0.0788,
+      "debt_to_equity": 0.18, "current_ratio": 0.85, "net_margin": 0.1347,
+      "fcf_ttm_thb": 12.99e9, "payout_ratio": 1.0372, "dividend_yield": 0.0513,
+      "div_growth_1y": 0.3333, "years_div_growth": 3, "eps_growth_3y_forecast": 0.0451,
+      "source_url": "https://stockanalysis.com/quote/bkk/BDMS/statistics/"
+    },
+    "BH.BK": {
+      "as_of": "2026-10-21", "price": 196.50, "market_cap_thb": 156.21e9,
+      "pe": 22.43, "pb": 5.64, "roe": 0.2700, "roa": 0.1720,
+      "debt_to_equity": 0.00, "current_ratio": 3.36, "net_margin": 0.2961,
+      "fcf_ttm_thb": 4.55e9, "payout_ratio": 1.1546, "dividend_yield": 0.0255,
+      "div_growth_1y": 1.60, "years_div_growth": null, "eps_growth_3y_forecast": 0.0589,
+      "source_url": "https://stockanalysis.com/quote/bkk/BH/statistics/"
+    },
+    "CPALL.BK": {
+      "as_of": "2026-10-14", "price": 43.00, "market_cap_thb": 383.19e9,
+      "pe": 12.78, "pb": 1.14, "roe": 0.1038, "roa": 0.0360,
+      "debt_to_equity": 1.31, "current_ratio": 0.55, "net_margin": 0.0292,
+      "fcf_ttm_thb": 53.26e9, "payout_ratio": 0.4824, "dividend_yield": 0.0384,
+      "div_growth_1y": 0.2222, "years_div_growth": 3, "eps_growth_3y_forecast": 0.0949,
+      "source_url": "https://stockanalysis.com/quote/bkk/CPALL/statistics/"
+    },
+    "CPN.BK": {
+      "as_of": "2026-11-06", "price": 65.00, "market_cap_thb": 291.72e9,
+      "pe": 14.55, "pb": 2.46, "roe": 0.1795, "roa": 0.0564,
+      "debt_to_equity": 1.03, "current_ratio": 0.59, "net_margin": 0.3528,
+      "fcf_ttm_thb": null, "payout_ratio": 0.5376, "dividend_yield": 0.0369,
+      "div_growth_1y": 0.1429, "years_div_growth": 3, "eps_growth_3y_forecast": 0.1021,
+      "source_url": "https://stockanalysis.com/quote/bkk/CPN/statistics/"
+    },
+    "INTUCH.BK": {
+      "as_of": "2026-12-01", "price": null, "market_cap_thb": 258.14e9,
+      "pe": 19.17, "pb": 6.25, "roe": 0.3295, "roa": -0.0096,
+      "debt_to_equity": 0.00, "current_ratio": 7.78, "net_margin": null,
+      "fcf_ttm_thb": 11.25e9, "payout_ratio": 0.8806, "dividend_yield": 0.1061,
+      "div_growth_1y": 1.694, "years_div_growth": null, "eps_growth_3y_forecast": null,
+      "source_url": "https://stockanalysis.com/quote/bkk/INTUCH/statistics/"
+    }
+  }
+}

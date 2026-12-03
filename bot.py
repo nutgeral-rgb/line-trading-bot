@@ -35,6 +35,7 @@ import requests
 
 from fundamental_analysis import analyze_fundamentals
 import automation
+import research_data
 import rotation_sleeve
 from dividend_goal import (create_goal, validate_goal, money, record_distribution,
                            reverse_distribution, income_summary, validate_distribution_history)
@@ -3918,6 +3919,7 @@ def help_text():
         "สรุปรายเดือน — เติมเงิน ปันผล และรายการซื้อขายของเดือนนี้\n"
         "ทบทวนพอร์ตปันผล (หรือ ปันผลคาดการณ์) — ถือต่อ/ทบทวน/พิจารณาขาย/ซื้อเพิ่มได้ และปันผลที่พอร์ตน่าจะให้\n"
         "ตั้งเพดานหุ้น 8 — จำนวนหุ้นสูงสุดในแผนปันผล (ค่าเริ่มต้น 8 ตัว)\n"
+        "ข้อมูลวิจัย — คัดหุ้นปันผล/เติบโตจากไฟล์ที่ผู้ช่วยวิจัยอัปเดต | ข้อมูลวิจัย PTT — ดูรายตัว\n"
         "ตั้งเมนูปุ่ม — สร้างเมนูปุ่มด้านล่างแชตสำหรับคำสั่งที่ใช้บ่อย\n"
         "ตรวจพอร์ตระยะยาว — ดูสัดส่วนและผลกำไร/ขาดทุน\n"
         "ดูแนวทางลงทุน — ดูเป้าหมายที่ตั้งไว้\n\n"
@@ -4081,6 +4083,10 @@ def command_reply(user_id, text):
     manager_result = manager_command(user_id, text, portfolio)
     if manager_result is not None:
         return manager_result
+
+    research_result = research_data.research_command(text)
+    if research_result is not None:
+        return research_result
 
     automation_result = automation_command(user_id, text)
     if automation_result is not None:
