@@ -7,7 +7,8 @@ by the quote source and are deliberately reported as unavailable.
 """
 from __future__ import annotations
 
-from functools import lru_cache
+from collections import OrderedDict
+from functools import lru_cache, wraps
 from datetime import date, datetime
 import logging
 import math
@@ -158,7 +159,46 @@ def analyze_fundamentals(symbol):
         return deepcopy(_analyze_fundamentals_for_day(symbol, day))
 
 
-@lru_cache(maxsize=200)
+_INCOMPLETE_CACHE_SECONDS = 600
+_DAILY_CACHE_MAX = 200
+
+
+def _cached_for_day(func):
+    """Cache per (symbol, day) like lru_cache, except results whose Yahoo
+    statements came back empty (usually a rate limit) expire after
+    _INCOMPLETE_CACHE_SECONDS so a later request can fetch them again
+    instead of serving the partial answer for the rest of the day."""
+    cache = OrderedDict()
+    lock = threading.Lock()
+
+    @wraps(func)
+    def wrapper(symbol, day):
+        key = (symbol, day)
+        now = time.monotonic()
+        with lock:
+            hit = cache.get(key)
+            if hit is not None and (hit[1] is None or hit[1] > now):
+                cache.move_to_end(key)
+                return hit[0]
+        result = func(symbol, day)
+        expires = (now + _INCOMPLETE_CACHE_SECONDS
+                   if result.get("fetch_incomplete") else None)
+        with lock:
+            cache[key] = (result, expires)
+            cache.move_to_end(key)
+            while len(cache) > _DAILY_CACHE_MAX:
+                cache.popitem(last=False)
+        return result
+
+    wrapper.cache_clear = lambda: cache.clear()
+    return wrapper
+
+
+def _frame_missing(frame):
+    return frame is None or getattr(frame, "empty", True)
+
+
+@_cached_for_day
 def _analyze_fundamentals_for_day(symbol, day):
     """Return explicit pass/fail/unavailable evidence and valuation context."""
     is_financial = symbol in _FINANCIALS
@@ -171,6 +211,7 @@ def _analyze_fundamentals_for_day(symbol, day):
         "statement_age_days": None, "source": "Yahoo Finance",
         "audit_opinion": None, "audit_opinion_available": False,
         "summary": "ดึงข้อมูลงบไม่ได้",
+        "fetch_incomplete": True,
     }
     try:
         import yfinance as yf
@@ -182,6 +223,20 @@ def _analyze_fundamentals_for_day(symbol, day):
                 income = ticker.quarterly_income_stmt
                 cashflow = ticker.quarterly_cashflow
                 balance = ticker.quarterly_balance_sheet
+                missing = [name for name, frame in (
+                    ("income", income), ("cashflow", cashflow), ("balance", balance))
+                    if _frame_missing(frame)]
+                if missing and attempt < 2:
+                    # yfinance often returns an empty frame instead of
+                    # raising when Yahoo rate-limits; retry on a new ticker.
+                    delay = 2 ** (attempt + 1)
+                    logger.info(
+                        "ข้อมูลงบว่าง (อาจโดนจำกัดคำขอ): symbol=%s missing=%s retry=%d delay=%ds",
+                        symbol, ",".join(missing), attempt + 1, delay,
+                    )
+                    time.sleep(delay)
+                    ticker = yf.Ticker(symbol)
+                    continue
                 break
             except Exception as exc:
                 is_rate_limited = (
@@ -217,9 +272,12 @@ def _analyze_fundamentals_for_day(symbol, day):
         )
         return empty_result
 
+    fetch_incomplete = any(_frame_missing(f) for f in (income, cashflow, balance))
     checks = {}
     details = []
     quality_warnings = []
+    if fetch_incomplete:
+        details.append("งบจาก Yahoo มาไม่ครบ (อาจโดนจำกัดคำขอ) ลองใหม่อีกประมาณ 10 นาที")
 
     period_by_statement = {
         "income": max(_column_dates(income), default=None),
@@ -496,4 +554,5 @@ def _analyze_fundamentals_for_day(symbol, day):
         "audit_opinion": None,
         "audit_opinion_available": False,
         "summary": summary,
+        "fetch_incomplete": fetch_incomplete,
     }
