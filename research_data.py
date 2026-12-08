@@ -16,7 +16,7 @@ import logging
 import math
 import os
 import threading
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -36,8 +36,12 @@ _NUMERIC_FIELDS = (
     "price", "market_cap_thb", "pe", "pb", "roe", "roa", "debt_to_equity",
     "current_ratio", "net_margin", "fcf_ttm_thb", "payout_ratio",
     "dividend_yield", "div_growth_1y", "years_div_growth",
-    "eps_growth_3y_forecast",
+    "eps_growth_3y_forecast", "forward_pe", "dividend_per_share",
 )
+# Thai listed companies must file quarterly results within 45 days of
+# quarter end and annual results within 60 days (Q4).
+_FILING_DAYS = {3: 45, 6: 45, 9: 45, 12: 60}
+_FORWARD_PE_WARN_RATIO = 1.03  # PTT Nov-2026: 9.22 vs 8.81 (+4.7%)
 
 _lock = threading.Lock()
 _cache = {"mtime": None, "path": None, "data": None}
@@ -81,6 +85,8 @@ def load_research(path=None):
                     if isinstance(history, dict) else {}
                 )
                 clean["source_url"] = row.get("source_url") or raw.get("default_source")
+                basis = row.get("dividend_basis")
+                clean["dividend_basis"] = str(basis)[:80] if basis else None
                 stocks[symbol.upper()] = clean
             data = {"generated_at": raw.get("generated_at"),
                     "source": raw.get("default_source"), "stocks": stocks}
@@ -109,6 +115,45 @@ def is_fresh(row, today=None):
     return age is not None and 0 <= age <= MAX_AGE_DAYS
 
 
+def latest_filed_quarter(today=None):
+    """Most recent quarter end whose filing deadline has already passed."""
+    today = today or date.today()
+    year = today.year
+    candidates = []
+    for y in (year, year - 1):
+        for month, days in _FILING_DAYS.items():
+            end = date(y, month, 30 if month in (6, 9) else 31)
+            if end + timedelta(days=days) <= today:
+                candidates.append((end, end + timedelta(days=days)))
+    return max(candidates) if candidates else (None, None)
+
+
+def predates_latest_results(row, statement_end=None, today=None):
+    """True when the research row was captured before the latest results
+    were due, so its P/E, ROE and margins may still exclude that quarter.
+
+    ``statement_end`` (the bot's newest statement date) is used when known;
+    otherwise the latest quarter whose filing deadline has passed.
+    """
+    if not row or row.get("as_of") is None:
+        return False
+    today = today or date.today()
+    if statement_end is not None:
+        deadline = statement_end + timedelta(days=_FILING_DAYS.get(statement_end.month, 45))
+        if deadline > today:
+            return False
+    else:
+        _, deadline = latest_filed_quarter(today)
+        if deadline is None:
+            return False
+    return row["as_of"] < deadline
+
+
+def earnings_expected_to_fall(row):
+    pe, fwd = row.get("pe"), row.get("forward_pe")
+    return pe is not None and fwd is not None and pe > 0 and fwd > pe * _FORWARD_PE_WARN_RATIO
+
+
 def quality_flags(symbol, row, today=None):
     """Warnings derived from the numbers themselves (no hidden judgement)."""
     flags = []
@@ -128,6 +173,10 @@ def quality_flags(symbol, row, today=None):
         flags.append("ROE กับ ROA ขัดกัน ต้องตรวจกับงบจริง")
     if row.get("fcf_ttm_thb") is not None and row["fcf_ttm_thb"] < 0:
         flags.append("FCF ติดลบ")
+    if earnings_expected_to_fall(row):
+        flags.append(f"Forward P/E {row['forward_pe']:.1f} > P/E {row['pe']:.1f} ตลาดคาดกำไรปีหน้าลดลง")
+    if predates_latest_results(row, today=today):
+        flags.append("ข้อมูลอาจยังไม่รวมงบไตรมาสล่าสุด")
     if not is_fresh(row, today):
         age = age_days(row, today)
         flags.append("ข้อมูลเก่า" + (f" {age} วัน" if age is not None else " ไม่ทราบวันที่"))
@@ -157,7 +206,12 @@ def dividend_score(symbol, row):
 def growth_score(symbol, row):
     checks = []
     g = row.get("eps_growth_3y_forecast")
-    checks.append(None if g is None else g >= 0.08)
+    if earnings_expected_to_fall(row):
+        # A high multi-year growth forecast measured from a depressed base
+        # does not count when next year's earnings are expected to drop.
+        checks.append(False)
+    else:
+        checks.append(None if g is None else g >= 0.08)
     roe = row.get("roe")
     checks.append(None if roe is None else roe >= 0.15)
     m = row.get("net_margin")
@@ -199,7 +253,8 @@ def stock_report(symbol, path=None, today=None):
         f"ROE {_pct(row['roe'])} | ROA {_pct(row['roa'])} | อัตรากำไรสุทธิ {_pct(row['net_margin'])}",
         ("หนี้/ทุน: ไม่ใช้กับธุรกิจการเงิน" if symbol in FINANCIALS
          else f"หนี้/ทุน {_num(row['debt_to_equity'])} เท่า"),
-        f"คาดการณ์ EPS โต 3 ปี {_pct(row['eps_growth_3y_forecast'])}",
+        f"คาดการณ์ EPS โต 3 ปี {_pct(row['eps_growth_3y_forecast'])}"
+        f" | Forward P/E {_num(row['forward_pe'], '{:.1f}')}",
         f"คะแนนปันผล {d_pass}/{d_avail} | คะแนนเติบโต {g_pass}/{g_avail}",
     ]
     history = {k: v for k, v in row["dividend_history"].items() if v is not None}
@@ -243,10 +298,51 @@ def screen_report(path=None, today=None, limit=5):
     return "\n".join(lines)
 
 
+def dividend_per_share(row):
+    """Explicit DPS if recorded, else implied from yield x price on as_of."""
+    if row.get("dividend_per_share") is not None:
+        return row["dividend_per_share"], row.get("dividend_basis") or "ตามแหล่งข้อมูล"
+    if row.get("dividend_yield") is not None and row.get("price"):
+        return row["dividend_yield"] * row["price"], "คำนวณจากผลตอบแทนปันผล x ราคา ณ วันข้อมูล"
+    return None, None
+
+
+def dividend_line(symbol, close=None, statement_end=None, path=None, today=None):
+    """One-line dividend context for the analyse command, priced at the
+    bot's own latest close. Returns None when there is no research row."""
+    row = get_stock(symbol, path)
+    if row is None:
+        return None
+    dps, basis = dividend_per_share(row)
+    as_of = row["as_of"] or "ไม่ทราบ"
+    if dps is None or dps <= 0:
+        text = f"💰 ปันผล: ไม่มีข้อมูลในไฟล์วิจัย (ณ {as_of})"
+    elif close and close > 0:
+        text = (f"💰 ปันผล {dps:.2f} บาท/หุ้น ≈ {dps / close * 100:.1f}% ที่ราคา {close:.2f}"
+                f" (ข้อมูลวิจัย ณ {as_of}; {basis})")
+    else:
+        yield_text = _pct(row.get("dividend_yield"))
+        text = f"💰 ปันผล {dps:.2f} บาท/หุ้น ≈ {yield_text} (ข้อมูลวิจัย ณ {as_of}; {basis})"
+    if row.get("payout_ratio") is not None:
+        text += f" | payout {_pct(row['payout_ratio'])}"
+    notes = []
+    if row.get("payout_ratio") is not None and row["payout_ratio"] > 1.0:
+        notes.append("จ่ายเกินกำไร")
+    if earnings_expected_to_fall(row):
+        notes.append("ตลาดคาดกำไรปีหน้าลดลง ปันผลอาจลดตาม")
+    if predates_latest_results(row, statement_end, today):
+        notes.append("ข้อมูลวิจัยเก็บก่อนงบไตรมาสล่าสุด")
+    if not is_fresh(row, today):
+        notes.append("ข้อมูลวิจัยเก่า")
+    if notes:
+        text += "\n⚠️ " + "; ".join(notes)
+    return text
+
+
 def fill_valuation_gaps(symbol, valuation, path=None, today=None):
     """Fill None valuation fields from fresh research data. Returns filled keys."""
     row = get_stock(symbol, path)
-    if row is None or not is_fresh(row, today):
+    if row is None or not is_fresh(row, today) or predates_latest_results(row, today=today):
         return []
     mapping = {"trailing_pe": "pe", "price_to_book": "pb",
                "return_on_equity": "roe", "return_on_assets": "roa",

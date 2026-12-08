@@ -3955,6 +3955,22 @@ def help_text():
         "และไม่รับประกันผลตอบแทน"
     )
 
+def _research_dividend_text(symbol, close, fundamental):
+    """Dividend context from the research file, priced at the bot's close."""
+    statement_end = None
+    period = (fundamental or {}).get("statement_period")
+    if period:
+        try:
+            statement_end = datetime.strptime(period, "%Y-%m-%d").date()
+        except (TypeError, ValueError):
+            statement_end = None
+    try:
+        return research_data.dividend_line(symbol, close, statement_end)
+    except Exception as exc:
+        logger.info("อ่านปันผลจากข้อมูลวิจัยไม่สำเร็จ: %s", type(exc).__name__)
+        return None
+
+
 def command_reply(user_id, text):
     if text in {
         "เมนู",
@@ -3986,6 +4002,7 @@ def command_reply(user_id, text):
         frame = get_stock_history(
             symbol, period="6mo"
         )
+        latest_close = None
         lines = [
             f"📊 วิเคราะห์ {display_stock_symbol(symbol)}",
             "━━━━━━━━━━━━━━━━━━",
@@ -4003,6 +4020,7 @@ def command_reply(user_id, text):
             )
             if values:
                 close, sma20 = values
+                latest_close = close
                 lines.append(
                     f"📅 ราคาปิด {data_date}: "
                     f"{close:.2f} บาท"
@@ -4063,6 +4081,12 @@ def command_reply(user_id, text):
                 "ข้อมูลพื้นฐานไม่พร้อม",
             )
         )
+        dividend_text = _research_dividend_text(
+            symbol, latest_close, fundamental
+        )
+        if dividend_text:
+            lines.append("")
+            lines.append(dividend_text)
         lines.append("")
         lines.append(
             "หมายเหตุ: เป็นข้อมูลประกอบ "
