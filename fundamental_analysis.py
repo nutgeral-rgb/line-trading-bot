@@ -76,6 +76,7 @@ _FINANCIALS = {
     "TISCO.BK", "TTB.BK", "JMT.BK",
 }
 _MAX_STATEMENT_AGE_DAYS = 180
+_QOQ_PROFIT_DROP_WARN = 0.20  # warn when latest-quarter profit falls >=20% QoQ
 _MAX_STATEMENT_DATE_SPREAD_DAYS = 100
 # Bound lock storage while coalescing concurrent requests for the same symbol.
 _ANALYSIS_LOCKS = tuple(threading.Lock() for _ in range(32))
@@ -275,6 +276,18 @@ def _analyze_fundamentals_for_day(symbol, day):
         ttm_profit = sum(profits[:4])
         checks["earnings"] = ttm_profit > 0 and profitable >= 3
         details.append(f"กำไรบวก {profitable}/4 ไตรมาส")
+        # Latest quarter vs the one before: catches peak/cyclical earnings
+        # that a "profitable 4/4" count alone would miss.
+        latest, previous = profits[0], profits[1]
+        if previous > 0:
+            change = latest / previous - 1
+            details.append(f"กำไรไตรมาสล่าสุด QoQ {change * 100:+.1f}%")
+            if latest <= 0:
+                quality_warnings.append("ไตรมาสล่าสุดพลิกเป็นขาดทุน")
+            elif change <= -_QOQ_PROFIT_DROP_WARN:
+                quality_warnings.append(
+                    f"กำไรไตรมาสล่าสุดลด {abs(change) * 100:.0f}% จากไตรมาสก่อน"
+                )
     else:
         ttm_profit = None
         details.append("กำไร: งบไม่ครบ 4 ไตรมาส")
