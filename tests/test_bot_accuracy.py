@@ -115,3 +115,43 @@ class ResearchAccuracyTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PartialFetchCacheTests(unittest.TestCase):
+    def test_empty_statements_retry_and_expire_quickly(self):
+        full = ticker_with_profits([40, 52, 30, 30, 20])
+
+        class Empty:
+            quarterly_income_stmt = pd.DataFrame()
+            quarterly_cashflow = full.quarterly_cashflow
+            quarterly_balance_sheet = full.quarterly_balance_sheet
+            info = {}
+
+        fa._analyze_fundamentals_for_day.cache_clear()
+        with patch('yfinance.Ticker', side_effect=[Empty(), Empty(), Empty(), full]), \
+                patch.object(fa, '_last_close', return_value=50.0), \
+                patch.object(fa.time, 'sleep') as sleep:
+            first = fa._analyze_fundamentals_for_day('RL.BK', '2026-12-08')
+            self.assertTrue(first['fetch_incomplete'])
+            self.assertIn('ไม่ครบ', first['summary'])
+            self.assertEqual(sleep.call_count, 2)  # retried twice
+            # Served from cache while fresh...
+            self.assertIs(fa._analyze_fundamentals_for_day('RL.BK', '2026-12-08'), first)
+            # ...but refetched once the short expiry passes.
+            with patch.object(fa.time, 'monotonic',
+                              return_value=fa.time.monotonic() + fa._INCOMPLETE_CACHE_SECONDS + 1):
+                second = fa._analyze_fundamentals_for_day('RL.BK', '2026-12-08')
+        self.assertFalse(second['fetch_incomplete'])
+        self.assertIn('QoQ', second['summary'])
+        fa._analyze_fundamentals_for_day.cache_clear()
+
+    def test_complete_result_is_cached_for_the_day(self):
+        fa._analyze_fundamentals_for_day.cache_clear()
+        with patch('yfinance.Ticker', return_value=ticker_with_profits([40, 52, 30, 30, 20])) as t, \
+                patch.object(fa, '_last_close', return_value=50.0):
+            a = fa._analyze_fundamentals_for_day('OK.BK', '2026-12-08')
+            with patch.object(fa.time, 'monotonic', return_value=fa.time.monotonic() + 86000):
+                b = fa._analyze_fundamentals_for_day('OK.BK', '2026-12-08')
+        self.assertIs(a, b)
+        self.assertEqual(t.call_count, 1)
+        fa._analyze_fundamentals_for_day.cache_clear()
