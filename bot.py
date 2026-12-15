@@ -1061,6 +1061,10 @@ def build_daily_plan(portfolio, frames=None, *, risk_fraction=RISK_PER_TRADE,
             )
         )
         frames = get_market_frames(symbols_to_load)
+        # On-demand plans are defined on completed closes; drop Yahoo's
+        # unfinished intraday bar so it is not reported as a close.
+        frames = trim_to_completed_sessions(
+            frames, latest_completed_set_session(now_bkk()).isoformat())
 
     ctx = market_context(frames)
     report_lines = []
@@ -3955,6 +3959,30 @@ def help_text():
         "และไม่รับประกันผลตอบแทน"
     )
 
+def _split_intraday_bar(frame, current):
+    """Separate Yahoo's unfinished bar from completed SET sessions.
+
+    Returns (completed_frame, (day_iso, last_price) or None). Bars after the
+    latest completed session are live/intraday and must not be labelled as
+    a close or used for SMA/momentum calculations."""
+    try:
+        completed = latest_completed_set_session(current).isoformat()
+    except RuntimeError:
+        return frame, None
+    days = frame.index.strftime("%Y-%m-%d")
+    live = frame.loc[days > completed]
+    if live.empty:
+        return frame, None
+    close_col = "Close" if "Close" in live.columns else live.columns[0]
+    closes = live[close_col].dropna()
+    intraday = None
+    if not closes.empty:
+        price = float(closes.iloc[-1])
+        if pd.notna(price) and price > 0:
+            intraday = (closes.index[-1].strftime("%Y-%m-%d"), price)
+    return frame.loc[days <= completed], intraday
+
+
 def _research_dividend_text(symbol, close, fundamental):
     """Dividend context from the research file, priced at the bot's close."""
     statement_end = None
@@ -4007,6 +4035,9 @@ def command_reply(user_id, text):
             f"📊 วิเคราะห์ {display_stock_symbol(symbol)}",
             "━━━━━━━━━━━━━━━━━━",
         ]
+        intraday = None
+        if frame is not None and not frame.empty:
+            frame, intraday = _split_intraday_bar(frame, now_bkk())
         if (
             frame is not None
             and not frame.empty
@@ -4025,6 +4056,14 @@ def command_reply(user_id, text):
                     f"📅 ราคาปิด {data_date}: "
                     f"{close:.2f} บาท"
                 )
+                if intraday:
+                    live_day, live_price = intraday
+                    change = live_price / close - 1
+                    lines.append(
+                        f"⏱️ ราคาระหว่างวัน {live_day}: "
+                        f"{live_price:.2f} บาท ({change * 100:+.1f}%) "
+                        "ยังไม่ปิดตลาด ไม่ใช้คำนวณ"
+                    )
                 lines.append(
                     f"📈 เทียบ SMA20 "
                     f"{sma20:.2f}: "
@@ -4278,6 +4317,8 @@ def command_reply(user_id, text):
                 continue
             frame = get_stock_history(symbol, period="6mo")
             latest = None
+            if frame is not None and not frame.empty:
+                frame, _ = _split_intraday_bar(frame, now_bkk())
             if frame is not None and not frame.empty:
                 day = frame.index[-1].strftime("%Y-%m-%d")
                 values = _close_and_sma20(frame, day)

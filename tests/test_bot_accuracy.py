@@ -155,3 +155,26 @@ class PartialFetchCacheTests(unittest.TestCase):
         self.assertIs(a, b)
         self.assertEqual(t.call_count, 1)
         fa._analyze_fundamentals_for_day.cache_clear()
+
+
+class IntradayBarTests(unittest.TestCase):
+    def frame(self, last_day):
+        days = pd.bdate_range(end=last_day, periods=30)
+        return pd.DataFrame({"Close": [38.0 + i * 0.01 for i in range(30)]}, index=days)
+
+    def test_live_bar_is_split_out_during_trading_hours(self):
+        import bot
+        from datetime import datetime
+        frame = self.frame("2026-12-08")
+        completed, live = bot._split_intraday_bar(frame, datetime(2026, 12, 8, 10, 32))
+        self.assertEqual(completed.index[-1].strftime("%Y-%m-%d"), "2026-12-04")
+        self.assertEqual(live[0], "2026-12-08")
+        self.assertAlmostEqual(live[1], frame["Close"].iloc[-1])
+
+    def test_evening_keeps_todays_bar_as_close(self):
+        import bot
+        from datetime import datetime
+        frame = self.frame("2026-12-08")
+        completed, live = bot._split_intraday_bar(frame, datetime(2026, 12, 8, 19, 30))
+        self.assertIsNone(live)
+        self.assertEqual(len(completed), len(frame))
