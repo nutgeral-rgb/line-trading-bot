@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12",
+  "generated_at": "2026-12-19",
   "generated_by": "Claude research assistant (claude.ai chat)",
   "default_source": "stockanalysis.com (statistics page, delayed data)",
   "notes": "Ratios are fractions (0.064 = 6.4%). null = not shown by the source. Figures are a screening aid only; verify with SET/company filings before acting.",
@@ -70,12 +70,12 @@
       "source_url": "https://stockanalysis.com/quote/bkk/LH/statistics/"
     },
     "AP.BK": {
-      "as_of": "2026-11-06", "price": 7.95, "market_cap_thb": 25.01e9,
-      "pe": 5.67, "pb": 0.54, "roe": 0.0980, "roa": 0.0397,
+      "as_of": "2026-12-11", "price": 8.38, "market_cap_thb": 26.36e9,
+      "pe": 5.90, "pb": 0.54, "roe": 0.0980, "roa": 0.0397,
       "debt_to_equity": 0.72, "current_ratio": 4.14, "net_margin": 0.1097,
-      "fcf_ttm_thb": 1.76e9, "payout_ratio": 0.3706, "dividend_yield": 0.0654,
+      "fcf_ttm_thb": 1.76e9, "payout_ratio": 0.3706, "dividend_yield": 0.0621,
       "div_growth_1y": -0.1333, "years_div_growth": null, "eps_growth_3y_forecast": 0.1016,
-      "forward_pe": 5.32, "dividend_per_share": 0.52, "dividend_basis": "TTM (stockanalysis หน้า quote)",
+      "forward_pe": 5.49, "dividend_per_share": 0.52, "dividend_basis": "TTM (stockanalysis หน้า quote)",
       "source_url": "https://stockanalysis.com/quote/bkk/AP/statistics/"
     },
     "BDMS.BK": {
@@ -106,12 +106,12 @@
       "source_url": "https://stockanalysis.com/quote/bkk/CPALL/statistics/"
     },
     "CPN.BK": {
-      "as_of": "2026-11-06", "price": 65.00, "market_cap_thb": 291.72e9,
-      "pe": 14.55, "pb": 2.46, "roe": 0.1795, "roa": 0.0564,
-      "debt_to_equity": 1.03, "current_ratio": 0.59, "net_margin": 0.3528,
-      "fcf_ttm_thb": null, "payout_ratio": 0.5376, "dividend_yield": 0.0369,
-      "div_growth_1y": 0.1429, "years_div_growth": 3, "eps_growth_3y_forecast": 0.1021,
-      "forward_pe": 14.38, "dividend_per_share": 2.40, "dividend_basis": "TTM (stockanalysis หน้า quote)",
+      "as_of": "2026-12-11", "price": 64.75, "market_cap_thb": 290.60e9,
+      "pe": 24.50, "pb": 2.55, "roe": 0.1663, "roa": 0.0642,
+      "debt_to_equity": 0.95, "current_ratio": 0.76, "net_margin": 0.3426,
+      "fcf_ttm_thb": null, "payout_ratio": 0.9082, "dividend_yield": 0.0371,
+      "div_growth_1y": 0.1429, "years_div_growth": 3, "eps_growth_3y_forecast": 0.1023,
+      "forward_pe": 14.02, "dividend_per_share": 2.40, "dividend_basis": "TTM (stockanalysis หน้า quote)",
       "source_url": "https://stockanalysis.com/quote/bkk/CPN/statistics/"
     },
     "INTUCH.BK": {
@@ -168,13 +168,40 @@
       "source_url": "https://stockanalysis.com/quote/bkk/TCAP/statistics/"
     },
     "SPALI.BK": {
-      "as_of": "2026-12-08", "price": 15.25, "market_cap_thb": 29.01e9,
+      "as_of": "2026-12-14", "price": 15.25, "market_cap_thb": 29.01e9,
       "pe": 6.83, "pb": 0.51, "roe": 0.0770, "roa": 0.0414,
       "debt_to_equity": 0.74, "current_ratio": 2.67, "net_margin": 0.1825,
       "fcf_ttm_thb": 1.29e9, "payout_ratio": 0.5607, "dividend_yield": 0.0820,
       "div_growth_1y": -0.1071, "years_div_growth": 1, "eps_growth_3y_forecast": 0.0631,
       "forward_pe": 6.74, "dividend_per_share": 1.25, "dividend_basis": "TTM (stockanalysis หน้า quote)",
       "source_url": "https://stockanalysis.com/quote/bkk/SPALI/statistics/"
+    },
+    "RATCH.BK": {
+      "as_of": "2026-12-18", "price": 35.70, "market_cap_thb": 77.65e9,
+      "pe": 13.79, "pb": 0.75, "roe": 0.0631, "roa": 0.0245,
+      "debt_to_equity": 0.96, "current_ratio": 0.96, "net_margin": 0.1360,
+      "fcf_ttm_thb": 14.15e9, "payout_ratio": 0.5408, "dividend_yield": 0.0392,
+      "div_growth_1y": -0.0625, "years_div_growth": null, "eps_growth_3y_forecast": 0.0549,
+      "forward_pe": 11.80, "dividend_per_share": 1.40, "dividend_basis": "TTM (stockanalysis หน้า quote)",
+      "source_url": "https://stockanalysis.com/quote/bkk/RATCH/statistics/"
+    },
+    "TU.BK": {
+      "as_of": "2026-12-11", "price": 14.30, "market_cap_thb": 55.13e9,
+      "pe": 11.64, "pb": 1.19, "roe": 0.1105, "roa": 0.0298,
+      "debt_to_equity": 1.40, "current_ratio": 1.44, "net_margin": 0.0347,
+      "fcf_ttm_thb": 2.00e9, "payout_ratio": 0.6511, "dividend_yield": 0.0559,
+      "div_growth_1y": 0.0714, "years_div_growth": 1, "eps_growth_3y_forecast": 0.0683,
+      "forward_pe": 11.21, "dividend_per_share": 0.80, "dividend_basis": "TTM (stockanalysis หน้า quote)",
+      "source_url": "https://stockanalysis.com/quote/bkk/TU/statistics/"
+    },
+    "AOT.BK": {
+      "as_of": "2026-12-11", "price": 52.25, "market_cap_thb": 746.43e9,
+      "pe": 38.66, "pb": 5.38, "roe": 0.1434, "roa": 0.0914,
+      "debt_to_equity": 0.33, "current_ratio": 1.94, "net_margin": 0.2853,
+      "fcf_ttm_thb": 44.78e9, "payout_ratio": 0.5993, "dividend_yield": 0.0155,
+      "div_growth_1y": null, "years_div_growth": 2, "eps_growth_3y_forecast": 0.1957,
+      "forward_pe": 26.49, "dividend_per_share": 0.81, "dividend_basis": "TTM (stockanalysis หน้า quote)",
+      "source_url": "https://stockanalysis.com/quote/bkk/AOT/statistics/"
     }
   }
 }
